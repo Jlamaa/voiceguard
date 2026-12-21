@@ -9,7 +9,8 @@ Deadline is tight: prefer working, simple code over elegant code. Team talks in 
 - `src/detector.py` — `Detector.predict(path)` (CONTRACT, don't change the signature), backbones, SpeakerMatcher
 - `src/embed.py` — cache embeddings to `models/emb_<backbone>.npz`
 - `src/train_eval.py` — speaker-split / leave-one-generator-out eval, EER, recall@FPR → `docs/results.md`; `--fit_all` saves the head
-- `src/bot.py` — aiogram 3 bot (`python src/bot.py`, token in `.env`)
+- `src/bot.py` — aiogram 3 bot (`python src/bot.py`, token in `.env`); auto modes: Telegram Business (`business_message`, verdict goes to the account owner) and group replies; shared logic in `analyze()`
+- `src/live_server.py` + `web/live.html` — live demo: browser mic/file -> WebSocket -> rolling 4 s windows -> `Detector.predict_window` (python src/live_server.py, http://localhost:8000)
 - `scripts/gen_fakes_f5.py` — generate F5-TTS Uzbek fakes (GPU / Colab)
 
 Run scripts from the repo root; `src/` modules import each other by plain name (run as `python src/x.py`).
@@ -32,4 +33,6 @@ Run scripts from the repo root; `src/` modules import each other by plain name (
 - **T6** Pitch numbers: script that prints the docs/results.md table nicely + a ROC plot per held-out generator.
 
 ## Status
+- Live demo + Business/group auto modes added (merged to main). Tested only with stub/tone; NOT yet tested with a real mic, real voices/clones, or a real bot token.
+- Real trained head (`models/head_xlsr.joblib/.json`, from a teammate) loads and runs; quality on live mic audio unknown (domain shift vs Telegram voices is the main risk).
 - Code compiles; Opus round-trip tested with ffmpeg. Models not yet downloaded/run anywhere.
