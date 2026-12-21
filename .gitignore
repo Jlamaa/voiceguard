@@ -8,3 +8,4 @@ models/*
 !models/.gitkeep
 kaggle_upload.zip
 vg_result.zip
+.DS_Store

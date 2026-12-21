@@ -7,6 +7,11 @@ Commands:
   /start                 - help
   /enroll <name>         - then send a REAL voice note of the relative (optional speaker context)
   (any voice / audio / video note) - check it
+
+Automatic modes (no forwarding):
+  * Telegram Business: Settings > Telegram Business > Chatbots > add this bot. Every incoming voice in
+    your private chats is checked and the verdict is sent to YOU privately (the sender sees nothing).
+  * Groups: add the bot to a family group (make it admin so it sees voices) - it replies under each voice.
 """
 import asyncio
 import json
@@ -18,7 +23,7 @@ import tempfile
 import numpy as np
 from aiogram import Bot, Dispatcher, F
 from aiogram.filters import Command, CommandObject
-from aiogram.types import Message
+from aiogram.types import BusinessConnection, Message
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -149,9 +154,15 @@ async def process(m: Message, status: Message, path: str):
         pending_enroll.pop(uid, None)        # only after success, so a failed voice can be re-sent
         return await status.edit_text(both(f"✅ «{name}» ovozi saqlandi.", f"✅ Голос «{name}» сохранён."))
 
+    await status.edit_text(await analyze(uid, path))
+
+
+async def analyze(uid: int, path: str) -> str:
+    """Run the detector (+ speaker context) and return the user-facing text."""
+    loop = asyncio.get_running_loop()
     r = await loop.run_in_executor(None, detector.predict, path)
     if r["duration"] < MIN_SEC:              # nothing left after trimming silence
-        return await status.edit_text(TOO_SHORT)
+        return TOO_SHORT
     logging.info("score=%.3f windows=%s mode=%s", r["fake_prob"], r["chunk_probs"], r["mode"])
     lines = [verdict_text(r["fake_prob"])]
 
@@ -170,14 +181,68 @@ async def process(m: Message, status: Message, path: str):
             lines.append(both("👤 Saqlangan ovozlarga o'xshamaydi.", "👤 Не похож на сохранённые голоса."))
     if r["mode"] == "fallback":
         lines.append(DEMO)
-    await status.edit_text("\n\n".join(lines))
+    return "\n\n".join(lines)
 
 
-@dp.message()
+async def check_media(media, uid: int) -> str:
+    """Download + analyze + cleanup; always returns text (errors become friendly replies)."""
+    if (media.file_size or 0) > MAX_FILE:
+        return TOO_BIG
+    if media.duration < MIN_SEC:
+        return TOO_SHORT
+    path = None
+    try:
+        path = await download(media)
+        return await analyze(uid, path)
+    except Exception:
+        logging.exception("auto check failed")
+        return FAILED
+    finally:
+        if path:
+            shutil.rmtree(os.path.dirname(path), ignore_errors=True)
+
+
+# ---- automatic mode 1: Telegram Business (bot sits inside the user's own account) ----
+owners: dict[str, int] = {}                  # business_connection_id -> owner chat id
+
+
+@dp.business_connection()
+async def on_connection(c: BusinessConnection):
+    if c.is_enabled:
+        owners[c.id] = c.user_chat_id
+        await bot.send_message(c.user_chat_id, "🛡 VoiceGuard ulandi / подключён.\n\n" + both(
+            "Endi sizga kelgan har bir ovozli xabar avtomatik tekshiriladi. Natija faqat sizga keladi.",
+            "Теперь каждое входящее голосовое автоматически проверяется. Результат приходит только вам."))
+    else:
+        owners.pop(c.id, None)
+
+
+@dp.business_message(F.voice | F.audio | F.video_note)
+async def on_business_voice(m: Message):
+    cid = m.business_connection_id
+    if cid not in owners:
+        owners[cid] = (await bot.get_business_connection(cid)).user_chat_id
+    owner = owners[cid]
+    if m.from_user and m.from_user.id == owner:          # our own outgoing voice
+        return
+    text = await check_media(m.voice or m.audio or m.video_note, owner)
+    who = m.chat.full_name or "?"
+    quiet = text.startswith("🇺🇿 🟢")                      # green: silent notification, red/yellow: loud
+    await bot.send_message(owner, f"📩 {who}\n\n{text}", disable_notification=quiet)
+
+
+# ---- automatic mode 2: group chats (reply under each voice) ----
+@dp.message(F.chat.type.in_({"group", "supergroup"}), F.voice | F.audio | F.video_note)
+async def on_group_voice(m: Message):
+    text = await check_media(m.voice or m.audio or m.video_note, m.from_user.id)
+    await m.reply(text)
+
+
+@dp.message(F.chat.type == "private")
 async def other(m: Message):
     await m.answer(NOT_VOICE)
 
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    asyncio.run(dp.start_polling(bot))
+    asyncio.run(dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types()))

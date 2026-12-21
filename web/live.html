@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoiceGuard — проверка голоса</title>
+<style>
+  :root{--bg:#0b1220;--card:#131c2e;--line:#243049;--txt:#e8edf5;--mut:#8b98b0;
+        --g:#22c55e;--y:#eab308;--r:#ef4444;--b:#3b82f6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;transition:background .6s}
+  body.green{background:#07210f} body.yellow{background:#2a1c05} body.red{background:#2c0b0b}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:22px;letter-spacing:.5px}
+  .logo small{display:block;font-weight:400;font-size:13px;color:var(--mut);letter-spacing:0}
+  .pill{font-size:13px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
+  .pill i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#64748b;margin-right:7px}
+  .pill.on i{background:var(--g)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+  .grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:16px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  /* verdict */
+  #vcard{text-align:center;border-width:2px;transition:border-color .4s}
+  body.green #vcard{border-color:var(--g)} body.yellow #vcard{border-color:var(--y)} body.red #vcard{border-color:var(--r);animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 10px #ef444433}}
+  #icon{font-size:64px;line-height:1}
+  #title{font-size:clamp(28px,4.5vw,46px);font-weight:800;margin:6px 0 2px}
+  #title2{color:var(--mut);font-size:15px}
+  #explain{font-size:18px;margin:12px auto 0;max-width:560px;min-height:3em}
+  #advice{display:none;margin:14px auto 0;max-width:560px;padding:12px 16px;border-radius:12px;font-weight:600}
+  body.red #advice{display:block;background:#7f1d1d;color:#fee2e2}
+  body.yellow #advice{display:block;background:#713f12;color:#fef9c3}
+  body.green #advice{display:block;background:#14532d;color:#dcfce7}
+  /* scale */
+  .scale{position:relative;height:16px;border-radius:99px;margin:22px 0 6px;
+         background:linear-gradient(90deg,var(--g) 0 35%,var(--y) 35% 65%,var(--r) 65% 100%);opacity:.85}
+  #marker{position:absolute;top:-7px;width:6px;height:30px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #000a;left:0%;transition:left .7s;display:none}
+  .labels{display:flex;font-size:13px;color:var(--mut)}
+  .labels span{flex:1;text-align:center}.labels span:nth-child(1){flex:35}.labels span:nth-child(2){flex:30}.labels span:nth-child(3){flex:35}
+  /* progress / mic */
+  .row{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:14px;color:var(--mut)}
+  .bar{flex:1;height:10px;border-radius:99px;background:#0006;overflow:hidden}
+  .bar>div{height:100%;width:0;background:var(--b);transition:width .15s}
+  #mic{background:linear-gradient(90deg,var(--g),var(--y) 70%,var(--r))}
+  #state{font-size:15px;margin-top:12px;color:var(--mut);min-height:1.4em}
+  #state.err{color:#fecaca;background:#7f1d1d;padding:10px 14px;border-radius:10px}
+  /* controls */
+  .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+  button,label.btn{border:0;border-radius:12px;padding:14px 22px;font-size:17px;font-weight:600;cursor:pointer;color:#fff;background:#1f2a40}
+  button.primary{background:var(--b)} button.stop{background:#b91c1c}
+  button:hover,label.btn:hover{filter:brightness(1.15)}
+  .hint{font-size:13px;color:var(--mut);text-align:center;margin-top:8px}
+  /* side */
+  h3{margin:0 0 10px;font-size:15px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+  ol{margin:0;padding-left:20px} ol li{margin:6px 0}
+  .legend div{display:flex;gap:10px;margin:8px 0;align-items:flex-start}
+  .legend b{white-space:nowrap}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+  .stats div{background:#0004;border-radius:12px;padding:10px 4px}
+  .stats b{display:block;font-size:24px}.stats span{font-size:12px;color:var(--mut)}
+  canvas{width:100%;height:120px;display:block}
+  .tl-head{display:flex;justify-content:space-between;align-items:center}
+  .tl-head span{font-size:12px;color:var(--mut)}
+  footer{margin:18px 0 4px;text-align:center;font-size:12px;color:var(--mut)}
+  #detail{cursor:pointer;text-decoration:underline dotted}
+</style></head><body>
+<div class="wrap">
+  <header>
+    <div class="logo">🛡 VoiceGuard<small>Живой голос или клон нейросети? · Jonli ovozmi yoki sun'iy intellekt?</small></div>
+    <div class="pill" id="conn"><i></i><span>сервер: не подключён (включится при старте)</span></div>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="card" id="vcard">
+        <div id="icon">🎙</div>
+        <div id="title">Готов к проверке</div>
+        <div id="title2">Tekshirishga tayyor</div>
+        <div id="explain">Нажмите «Включить микрофон» и скажите несколько фраз, либо загрузите аудиофайл.</div>
+        <div id="advice"></div>
+
+        <div class="scale"><div id="marker"></div></div>
+        <div class="labels"><span>🟢 Живой голос</span><span>🟡 Не уверен</span><span>🔴 Клон ИИ</span></div>
+
+        <div class="row" id="collectRow"><span id="collectTxt" style="min-width:150px;text-align:left">Сбор звука: 0 / 4 с</span><div class="bar"><div id="collect"></div></div></div>
+        <div class="row"><span style="min-width:150px;text-align:left">Уровень микрофона</span><div class="bar"><div id="mic"></div></div></div>
+        <div id="state"></div>
+
+        <div class="controls">
+          <button class="primary" id="toggle">🎙 Включить микрофон</button>
+          <label class="btn">📁 Проверить файл <input id="file" type="file" accept="audio/*,video/*" hidden></label>
+        </div>
+        <div class="hint">Файл — запись голосового или клона: он проиграется и будет проверен так же, как живая речь.</div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="tl-head"><h3 style="margin:0">История проверок</h3><span>каждый столбик = 1 проверка · последние 2 минуты</span></div>
+        <canvas id="tl" width="1800" height="240"></canvas>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3>Как пользоваться</h3>
+        <ol>
+          <li>Нажмите «Включить микрофон» и разрешите доступ.</li>
+          <li>Говорите или включите запись рядом с микрофоном.</li>
+          <li>Через ~5 секунд появится вердикт. Он обновляется каждую секунду.</li>
+        </ol>
+      </div>
+      <div class="card legend" style="margin-top:16px">
+        <h3>Что значат цвета</h3>
+        <div><b>🟢 Живой</b><span>признаков синтеза не найдено</span></div>
+        <div><b>🟡 Не уверен</b><span>сигнал неоднозначный: проверьте другим способом</span></div>
+        <div><b>🔴 Клон</b><span>есть признаки искусственного голоса. Не переводите деньги, перезвоните сами по известному номеру</span></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>За эту сессию</h3>
+        <div class="stats">
+          <div><b id="s_n">0</b><span>проверок</span></div>
+          <div><b id="s_r">0%</b><span>с признаками клона</span></div>
+          <div><b id="s_t">0:00</b><span>речи проверено</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>Это подсказка, а не гарантия: система оценивает признаки синтеза и может ошибаться. · <span id="detail">технические детали</span> <span id="tech"></span></footer>
+</div>
+
+<script>
+let ws, ctx, stream, node, an, src=null, cfg={fake:.65,real:.35}, hist=[], ema=null, sent=0, got=false, running=false, starting=false, nScore=0, nRed=0, raf=0;
+const $=id=>document.getElementById(id);
+const worklet=`class P extends AudioWorkletProcessor{constructor(){super();this.b=[];this.r=sampleRate/16000;this.p=0}
+process(i){const x=i[0][0];if(!x)return true;for(let k=0;k<x.length;k++){this.p+=1;if(this.p>=this.r){this.p-=this.r;this.b.push(x[k])}}
+if(this.b.length>=1600){const o=new Int16Array(this.b.length);for(let k=0;k<o.length;k++)o[k]=Math.max(-1,Math.min(1,this.b[k]))*32767;this.port.postMessage(o.buffer,[o.buffer]);this.b=[]}return true}}
+registerProcessor('p',P)`;
+
+const BAND={
+ green:{icon:'🟢',t:'Похоже на живой голос',t2:'Jonli ovozga o\'xshaydi',e:'Признаков искусственного синтеза не обнаружено.',a:'Но если просят деньги или срочный перевод — всё равно перезвоните сами.'},
+ yellow:{icon:'🟡',t:'Не уверен',t2:'Ishonchim komil emas',e:'Сигнал неоднозначный: возможен и живой голос, и качественная подделка.',a:'Перезвоните человеку сами по известному вам номеру и проверьте.'},
+ red:{icon:'🔴',t:'Похоже на клон нейросети!',t2:'Sun\'iy intellekt ovoziga o\'xshaydi!',e:'Найдены признаки искусственно созданного голоса.',a:'Не переводите деньги! Положите трубку и перезвоните сами по известному номеру.'}};
+function band(p){return p>=cfg.fake?'red':p<=cfg.real?'green':'yellow'}
+function setState(t,err){const s=$('state');s.className=err?'err':'';s.textContent=t||''}
+
+function view(mode){  // idle | requesting | collecting | nospeech | result
+  document.body.className=mode==='result'?band(ema):'';
+  const set=(i,t,t2,e)=>{$('icon').textContent=i;$('title').textContent=t;$('title2').textContent=t2;$('explain').textContent=e};
+  $('marker').style.display=mode==='result'?'block':'none';
+  $('collectRow').style.visibility=mode==='collecting'?'visible':'hidden';
+  if(mode==='idle')set('🎙','Готов к проверке','Tekshirishga tayyor','Нажмите «Включить микрофон» и скажите несколько фраз, либо загрузите аудиофайл.');
+  if(mode==='requesting')set('⏳','Запрашиваю микрофон…','Mikrofon so\'ralmoqda','Разрешите доступ к микрофону во всплывающем окне браузера.');
+  if(mode==='collecting')set('👂','Слушаю…','Tinglayapman','Нужно ~4 секунды речи для первой проверки. Продолжайте говорить.');
+  if(mode==='nospeech')set('🔇','Не слышу речь','Nutq eshitilmayapti','Говорите громче или поднесите микрофон ближе. Паузы и тишина не проверяются.');
+  if(mode==='result'){const b=BAND[band(ema)];set(b.icon,b.t,b.t2,b.e);$('advice').textContent=b.a}
+  if(mode!=='result')$('advice').style.display='none'; else $('advice').style.display='';
+}
+function update(p){
+  ema=ema===null?p:.5*ema+.5*p; hist.push(p); if(hist.length>120)hist.shift();
+  nScore++; if(band(p)==='red')nRed++;
+  $('marker').style.left='calc('+Math.min(99,Math.max(0,ema*100))+'% - 3px)';
+  view('result'); if(band(ema)==='red')beep(); draw();
+  $('s_n').textContent=nScore; $('s_r').textContent=Math.round(100*nRed/nScore)+'%';
+  const s=nScore+3;$('s_t').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+}
+let lastBeep=0;function beep(){if(Date.now()-lastBeep<4000||!ctx)return;lastBeep=Date.now();
+  const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.12;o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.25)}
+
+function draw(){const c=$('tl'),g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+  [[cfg.real,'#22c55e'],[cfg.fake,'#ef4444']].forEach(([v,col])=>{g.strokeStyle=col+'88';g.setLineDash([8,8]);g.lineWidth=2;g.beginPath();g.moveTo(0,H*(1-v));g.lineTo(W,H*(1-v));g.stroke()});
+  g.setLineDash([]);g.font='22px system-ui';g.fillStyle='#8b98b0';g.fillText('граница «клон»',8,H*(1-cfg.fake)-6);g.fillText('граница «живой»',8,H*(1-cfg.real)-6);
+  const w=W/120, off=120-hist.length;
+  hist.forEach((p,i)=>{g.fillStyle={green:'#22c55e',yellow:'#eab308',red:'#ef4444'}[band(p)];const h=Math.max(6,H*p);g.fillRect((i+off)*w+1,H-h,w-2,h)});
+  if(!hist.length){g.fillStyle='#8b98b0';g.textAlign='center';g.fillText('Здесь появятся результаты проверок',W/2,H/2);g.textAlign='left'}}
+
+function meter(){ if(!an)return; const d=new Uint8Array(an.fftSize); an.getByteTimeDomainData(d);
+  let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128)/128);
+  $('mic').style.width=Math.min(100,m*220)+'%'; raf=requestAnimationFrame(meter)}
+
+let modReady=null, retries=0, lastSent=-1, wd=0;
+function ensureCtx(){            // MUST run synchronously inside the click handler (autoplay policy)
+  if(!ctx){ctx=new AudioContext();modReady=ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([worklet],{type:'text/javascript'})))}
+  ctx.resume();
+}
+function openWS(){return new Promise((res,rej)=>{
+  try{ws&&ws.close()}catch(e){}
+  const w=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws'); w.binaryType='arraybuffer';
+  w.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.type==='hello'){cfg=m;$('conn').className='pill on';$('conn span').textContent='сервер подключён';$('tech').textContent='· модель: '+m.mode}
+    else if(m.type==='silence'){ if(running&&!got)view(sent/16000>=4?'nospeech':'collecting'); else if(running&&got){setState('Пауза в речи — жду голос…')} }
+    else if(m.type==='score'){got=true;setState('');update(m.p);$('tech').textContent='· модель: '+cfg.mode+' · индекс '+m.p.toFixed(3)+' · уровень '+m.rms.toFixed(3)}};
+  w.onclose=()=>{$('conn').className='pill';$('conn span').textContent='сервер: нет связи';
+    if(w!==ws||!running)return;
+    if(retries++<6){setState('Связь с сервером потеряна, переподключаюсь… ('+retries+')');
+      setTimeout(()=>{if(running&&w===ws)openWS().then(()=>{retries=0;setState('')}).catch(()=>{})},1000)}
+    else setState('Нет связи с сервером. Нажмите кнопку ещё раз.',true)};
+  w.onopen=()=>res(); w.onerror=()=>rej(new Error('сервер недоступен'));
+})}
+async function connect(){        // call after ensureCtx()
+  try{node&&node.disconnect()}catch(e){}
+  await openWS(); await modReady; await ctx.resume();
+  node=new AudioWorkletNode(ctx,'p');
+  const mute=ctx.createGain();mute.gain.value=0;node.connect(mute).connect(ctx.destination);   // Chrome only runs connected nodes
+  node.port.onmessage=e=>{const w=ws;if(w&&w.readyState===1){w.send(e.data);sent+=e.data.byteLength/2;
+    if(!got){const s=Math.min(4,sent/16000);$('collect').style.width=(s/4*100)+'%';$('collectTxt').textContent='Сбор звука: '+s.toFixed(1)+' / 4 с'}}};
+  an=ctx.createAnalyser();an.fftSize=1024;
+}
+function watchdog(on){clearInterval(wd);if(!on)return;lastSent=-1;
+  wd=setInterval(()=>{ if(!running||!stream)return;
+    if(ctx&&ctx.state!=='running')ctx.resume();
+    if(sent===lastSent)setState('Микрофон не передаёт звук. Проверьте, что он включён и не используется другой программой.',true);
+    else if($('state').className==='err')setState('');
+    lastSent=sent},3000)}
+function fresh(){hist=[];ema=null;sent=0;got=false;nScore=nRed=0;$('collect').style.width='0';$('collectTxt').textContent='Сбор звука: 0 / 4 с';
+  ['s_n','s_r','s_t'].forEach((k,i)=>$(k).textContent=['0','0%','0:00'][i]);draw();setState('')}
+function fail(e){
+  let t='Ошибка: '+(e.message||e);
+  if(!navigator.mediaDevices)t='Микрофон доступен только на http://localhost:8000 (на этом же компьютере) или по HTTPS. Для других устройств используйте «Проверить файл».';
+  else if(e.name==='NotAllowedError')t='Нет доступа к микрофону. Нажмите на 🔒 слева от адреса, разрешите микрофон и повторите.';
+  else if(e.name==='NotFoundError')t='Микрофон не найден. Подключите микрофон или используйте «Проверить файл».';
+  halt();view('idle');setState(t,true)}
+function halt(){running=false;watchdog(false);cancelAnimationFrame(raf);$('mic').style.width='0';
+  try{src&&src.stop&&src.stop()}catch(e){} stream&&stream.getTracks().forEach(t=>t.stop());stream=null;
+  try{src&&src.disconnect()}catch(e){} src=null; try{ws&&ws.close()}catch(e){}
+  const b=$('toggle');b.className='primary';b.textContent='🎙 Включить микрофон'}
+
+async function getMic(){
+  try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){ if(e.name==='OverconstrainedError'||e.name==='TypeError')return await navigator.mediaDevices.getUserMedia({audio:true}); throw e}
+}
+$('toggle').onclick=async()=>{
+  if(running){halt();view('idle');setState('Остановлено.');return}
+  if(starting)return;
+  ensureCtx();                                    // first thing, before any await
+  starting=true;halt();fresh();retries=0;
+  try{view('requesting');setState('');
+    if(!navigator.mediaDevices)throw new Error('no mediaDevices');
+    const mic=getMic();                           // ask for the mic right away, in parallel with the server connection
+    await connect();
+    stream=await mic;
+    stream.getAudioTracks()[0].onended=()=>{if(running){halt();view('idle');setState('Микрофон отключился. Нажмите кнопку ещё раз.',true)}};
+    src=ctx.createMediaStreamSource(stream);src.connect(node);src.connect(an);running=true;
+    const b=$('toggle');b.className='stop';b.textContent='⏹ Остановить';view('collecting');meter();watchdog(true)}
+  catch(e){fail(e)}finally{starting=false}};
+
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(starting)return;ensureCtx();starting=true;halt();fresh();retries=0;
+  try{view('requesting');$('icon').textContent='📁';await connect();
+    const buf=await ctx.decodeAudioData(await f.arrayBuffer());
+    src=ctx.createBufferSource();src.buffer=buf;src.connect(node);src.connect(an);src.connect(ctx.destination);running=true;
+    src.onended=()=>{setState('Файл закончился. Результат выше — по последним секундам записи.')};
+    src.start();view('collecting');watchdog(false);setState('Проигрывается: '+f.name+' ('+Math.round(buf.duration)+' с)');meter();
+    const b=$('toggle');b.className='stop';b.textContent='⏹ Остановить'}
+  catch(err){fail(err)}finally{starting=false}};
+
+$('detail').onclick=()=>$('tech').style.display=$('tech').style.display==='none'?'':'none';
+view('idle');draw();
+</script></body></html>

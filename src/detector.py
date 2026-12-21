@@ -11,6 +11,9 @@ BACKBONE values:
   xlsr  (default) facebook/wav2vec2-xls-r-300m via transformers
   nii             NII AntiDeepfake MMS-300M via fairseq  (TODO, see CLAUDE.md, task T2)
 """
+import os as _os
+_os.environ.setdefault("USE_TF", "0")      # transformers must not import a broken system TensorFlow
+_os.environ.setdefault("USE_FLAX", "0")
 import json
 import os
 
@@ -108,6 +111,15 @@ class Detector:
         probs = self._rescale(probs)
         return {"fake_prob": p, "chunk_probs": probs.round(3).tolist(),
                 "duration": round(len(wav) / SR, 1), "mode": self.mode}
+
+
+    def predict_window(self, wav: np.ndarray) -> float:
+        """Score one raw 16 kHz mono window (live stream). Same pipeline as predict(), single window."""
+        if self.mode != "fallback":
+            p = self.head.predict_proba(self.emb(wav)[None])[:, 1][0]
+        else:
+            p = self._fallback_prob(wav)
+        return float(self._rescale(p))
 
 
 class SpeakerMatcher:

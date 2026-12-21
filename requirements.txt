@@ -1,5 +1,7 @@
-aiogram>=3.4,<3.32  # 3.33+ crashes on import with Python 3.11.5
+aiogram>=3.7,<3.32  # business mode needs 3.7+; 3.33+ crashes on import with Python 3.11.5
 python-dotenv
+fastapi
+uvicorn[standard]
 torch
 transformers>=4.40
 scikit-learn
