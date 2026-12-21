@@ -35,4 +35,4 @@ Run scripts from the repo root; `src/` modules import each other by plain name (
 ## Status
 - Live demo + Business/group auto modes added (merged to main). Tested only with stub/tone; NOT yet tested with a real mic, real voices/clones, or a real bot token.
 - Real trained head (`models/head_xlsr.joblib/.json`, from a teammate) loads and runs; quality on live mic audio unknown (domain shift vs Telegram voices is the main risk).
-- Code compiles; Opus round-trip tested with ffmpeg. Models not yet downloaded/run anywhere.
+- Code compiles; Opus round-trip tested with ffmpeg. XLS-R backbone + trained head load and run on this machine.
