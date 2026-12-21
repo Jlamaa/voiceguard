@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+data/**
+!data/**/
+!data/**/.gitkeep
+models/*
+!models/.gitkeep
+kaggle_upload.zip
+vg_result.zip

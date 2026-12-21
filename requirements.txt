@@ -1,0 +1,12 @@
+aiogram>=3.4,<3.32  # 3.33+ crashes on import with Python 3.11.5
+python-dotenv
+torch
+transformers>=4.40
+scikit-learn
+joblib
+numpy
+soundfile
+tqdm
+speechbrain>=1.0   # optional: /enroll speaker similarity
+# f5-tts           # only on the GPU machine that generates fakes
+# fairseq==0.12.2  # only for BACKBONE=nii, separate Python 3.10 env
