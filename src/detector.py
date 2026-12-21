@@ -11,18 +11,20 @@ BACKBONE values:
   xlsr  (default) facebook/wav2vec2-xls-r-300m via transformers
   nii             NII AntiDeepfake MMS-300M via fairseq  (TODO, see CLAUDE.md, task T2)
 """
+import json
 import os
 
 import joblib
 import numpy as np
 import torch
 
-from audio_utils import SR, chunks, load_audio, trim_silence
+from audio_utils import SR, aggregate, chunks, load_audio, trim_silence
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BACKBONE = os.getenv("BACKBONE", "xlsr")
 HEAD_PATH = os.getenv("HEAD_PATH", os.path.join(ROOT, "models", f"head_{BACKBONE}.joblib"))
 FALLBACK = os.getenv("FALLBACK_MODEL", "MelodyMachine/Deepfake-audio-detection")
+MAX_WINDOWS = 30         # about 60 s of audio; longer messages are sampled evenly from start to end
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
@@ -62,6 +64,13 @@ def make_embedder(name: str = BACKBONE):
 class Detector:
     def __init__(self):
         self.mode = f"trained:{BACKBONE}" if os.path.exists(HEAD_PATH) else "fallback"
+        self.thresholds = None                            # raw (green, red) limits from train_eval.py --fit_all
+        cfg_path = os.path.splitext(HEAD_PATH)[0] + ".json"
+        if self.mode != "fallback" and os.path.exists(cfg_path):
+            with open(cfg_path) as f:
+                cfg = json.load(f)
+            if cfg.get("tuned"):
+                self.thresholds = cfg["thresh_real"], cfg["thresh_fake"]
         if self.mode != "fallback":
             self.emb = make_embedder()
             self.head = joblib.load(HEAD_PATH)            # sklearn pipeline, class 1 = fake
@@ -80,14 +89,23 @@ class Detector:
                 return 1 - o["score"]
         raise ValueError(f"{FALLBACK}: can't tell which label is fake: {[o['label'] for o in out]}")
 
+    def _rescale(self, p):
+        """Stretch raw scores so that the tuned green/red limits land on the bot's 0.35 / 0.65."""
+        if self.thresholds is None:
+            return p
+        return np.interp(p, [0, *self.thresholds, 1], [0, 0.35, 0.65, 1])
+
     def predict(self, path: str) -> dict:
         wav = trim_silence(load_audio(path))
         ws = chunks(wav)
+        if len(ws) > MAX_WINDOWS:
+            ws = [ws[i] for i in np.linspace(0, len(ws) - 1, MAX_WINDOWS).astype(int)]
         if self.mode != "fallback":
             probs = self.head.predict_proba(np.stack([self.emb(w) for w in ws]))[:, 1]
         else:
             probs = np.array([self._fallback_prob(w) for w in ws])
-        p = float(0.7 * probs.mean() + 0.3 * probs.max())   # max catches partially synthetic audio
+        p = float(self._rescale(aggregate(probs)))
+        probs = self._rescale(probs)
         return {"fake_prob": p, "chunk_probs": probs.round(3).tolist(),
                 "duration": round(len(wav) / SR, 1), "mode": self.mode}
 
@@ -103,7 +121,7 @@ class SpeakerMatcher:
 
     @torch.no_grad()
     def embed(self, path: str) -> np.ndarray:
-        wav = torch.tensor(trim_silence(load_audio(path))).unsqueeze(0)
+        wav = torch.tensor(trim_silence(load_audio(path))[:60 * SR]).unsqueeze(0)
         e = self.enc.encode_batch(wav).squeeze().cpu().numpy()
         return e / np.linalg.norm(e)
 

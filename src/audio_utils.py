@@ -48,14 +48,22 @@ def trim_silence(wav: np.ndarray, thr: float = 0.01) -> np.ndarray:
 
 
 def chunks(wav: np.ndarray, sec: float = 4.0, hop: float = 2.0, sr: int = SR):
-    """Split into overlapping windows; short audio is returned as one (padded) window."""
+    """Split into overlapping windows; short audio is returned as one shorter window.
+    Not padded to 4 s: clones are often short, and the model would learn 'silence at the end = fake'."""
     n, h = int(sec * sr), int(hop * sr)
     if len(wav) <= n:
-        return [np.pad(wav, (0, n - len(wav)))]
+        return [np.pad(wav, (0, max(0, sr - len(wav))))]      # the backbone needs some minimum: 1 s
     starts = list(range(0, len(wav) - n + 1, h))
     if starts[-1] + n < len(wav):          # last window aligned to the end, so the tail is not lost
         starts.append(len(wav) - n)
     return [wav[i:i + n] for i in starts]
+
+
+def aggregate(probs) -> float:
+    """Window probabilities -> one score per message. Used by the bot AND by train_eval.py, so that the
+    tuned thresholds fit what the bot computes. Max catches partially synthetic audio."""
+    probs = np.asarray(probs)
+    return float(0.7 * probs.mean() + 0.3 * probs.max())
 
 
 def save_wav(path: str, wav: np.ndarray, sr: int = SR):

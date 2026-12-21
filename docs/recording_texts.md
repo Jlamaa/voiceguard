@@ -11,7 +11,8 @@
 
 **Как сохранить:** Telegram Desktop → правый клик по голосовому → «Сохранить как» → имя файла = номер (`ref1.ogg`, `01.ogg`, …).
 
-`data/real/refs.csv` уже заполнен под эти тексты. Если людей меньше пяти, удалите из него лишние строки.
+`data/real/refs.csv` заполнен для людей 1–5: если кто-то из них не записался, удалите его строки.
+Для людей 6–10 папки и строки в `refs.csv` нужно добавить, когда появятся их записи.
 
 
 ---
@@ -146,6 +147,146 @@
 - **06** — Dorini kuniga ikki marta, ovqatdan keyin iching. Esingizdan chiqmasin.
 - **07** — Qo'shnimiz ko'chib ketyapti, bugun yuklarini tushirishga yordamlashdik. Rosa charchadim.
 - **08** — Bolalar uxlab qoldi, endi bemalol gaplashsak bo'ladi. Sizda nima yangiliklar?
+
+**Своими словами**
+
+- **09** — Bugun kuningiz qanday o'tdi? (расскажите, как прошёл день)
+- **10** — Eng yaxshi ko'rgan ovqatingizni qanday tayyorlaysiz? (как готовите любимое блюдо)
+- **11** — Yaqinda bo'lgan kulgili voqea. (смешной случай из недавнего)
+- **12** — Do'stingizni mehmonga taklif qiling va manzilni tushuntiring. (пригласите друга и объясните дорогу; адрес выдумайте)
+
+---
+
+## Человек 6 → `data/real/person6/`
+
+**Читать точно, в тишине**
+
+- **ref1** — Otam bog'da ishlashni yaxshi ko'radi, har kuni gullarga o'zi suv quyadi.
+- **ref2** — Kecha oqshom qo'shnilar bilan hovlida o'tirib, uzoq suhbatlashdik.
+- **ref3** — Yangi velosiped oldim, endi ishga har kuni shunda borib kelaman.
+
+**Обычные голосовые**
+
+- **01** — Salom, uyga yetib oldingizmi? Yo'l yaxshi bo'ldimi, charchamadingizmi?
+- **02** — Ertaga dars bo'lmaydi, ustozimiz kasal bo'lib qolibdi. Boshqalarga ham aytib qo'ying.
+- **03** — Non qolmabdi, kelayotganda ikkita issiq non olib keling, iltimos.
+- **04** — Sizga yuborgan xatimni oldingizmi? Javobingizni kutyapman, biroz shoshilinch edi.
+- **05** — Konditsioner ishlamay qoldi, uy juda issiq. Usta ertaga tushdan keyin kelarkan.
+- **06** — Pulni oldim, katta rahmat! Kelasi hafta albatta qaytarib beraman.
+- **07** — Bugun sport zaliga bormayman, oyog'im og'riyapti. Siz mensiz boravering.
+- **08** — Ana, avtobus ham keldi! Mayli, ichkarida gaplasholmayman, keyin telefon qilaman.
+
+**Своими словами**
+
+- **09** — Bugun kuningiz qanday o'tdi? (расскажите, как прошёл день)
+- **10** — Eng yaxshi ko'rgan ovqatingizni qanday tayyorlaysiz? (как готовите любимое блюдо)
+- **11** — Yaqinda bo'lgan kulgili voqea. (смешной случай из недавнего)
+- **12** — Do'stingizni mehmonga taklif qiling va manzilni tushuntiring. (пригласите друга и объясните дорогу; адрес выдумайте)
+
+---
+
+## Человек 7 → `data/real/person7/`
+
+**Читать точно, в тишине**
+
+- **ref1** — Yoshligimda har yozni qishloqda, bobomning uyida o'tkazardim.
+- **ref2** — Akam oshpaz bo'lib ishlaydi, uning lag'moni hammaga juda yoqadi.
+- **ref3** — Bugun ertalab tuman tushdi, hatto qo'shni uylar ham ko'rinmay qoldi.
+
+**Обычные голосовые**
+
+- **01** — Opajon, retseptni yuborib turing, bugun o'sha salatni tayyorlamoqchiman.
+- **02** — Men navbatda turibman, oldimda yana besh kishi bor. Bir soatlarda bo'shasam kerak.
+- **03** — Uchrashuv juda yaxshi o'tdi, taklifimiz ularga yoqdi. Batafsil kechqurun aytib beraman.
+- **04** — Kichkinangizning isitmasi tushdimi? Kerak bo'lsa, tanish shifokorimiz bor.
+- **05** — Hamyonimni taksida qoldiribman! Haydovchiga telefon qilyapman, hali ko'tarmayapti.
+- **06** — Yakshanba kuni hammamiz bobomnikida yig'ilamiz, siz ham albatta keling.
+- **07** — Internet juda sekin ishlayapti, videoni ocholmadim. Qisqacha aytib bering, nima haqida?
+- **08** — Rasmlarni ko'rib, eski kunlar esimga tushdi. Qanday yaxshi davrlar edi!
+
+**Своими словами**
+
+- **09** — Bugun kuningiz qanday o'tdi? (расскажите, как прошёл день)
+- **10** — Eng yaxshi ko'rgan ovqatingizni qanday tayyorlaysiz? (как готовите любимое блюдо)
+- **11** — Yaqinda bo'lgan kulgili voqea. (смешной случай из недавнего)
+- **12** — Do'stingizni mehmonga taklif qiling va manzilni tushuntiring. (пригласите друга и объясните дорогу; адрес выдумайте)
+
+---
+
+## Человек 8 → `data/real/person8/`
+
+**Читать точно, в тишине**
+
+- **ref1** — Bizning ko'chamizda kichkina novvoyxona bor, noni doim issiq bo'ladi.
+- **ref2** — Men gitara chalishni o'rganyapman, hozircha faqat ikkita qo'shiqni bilaman.
+- **ref3** — Bahorda tog'lar lolaqizg'aldoqqa to'ladi, manzarasi juda ajoyib bo'ladi.
+
+**Обычные голосовые**
+
+- **01** — Assalomu alaykum, buyurtmam qachon yetib keladi? Kecha kelishi kerak edi.
+- **02** — Hozir mashina haydayapman, gaplashish noqulay. O'n besh daqiqadan keyin o'zim teraman.
+- **03** — Imtihondan o'tdim! Ishonmaysiz, eng yuqori bahoni oldim.
+- **04** — Choynakni o'chirishni unutibman shekilli, bir qarab qo'ying, iltimos.
+- **05** — Kecha ko'rgan uyimiz menga yoqdi, lekin narxi sal qimmatroq. Yana o'ylab ko'raylik.
+- **06** — Zudlik bilan menga qo'ng'iroq qiling, muhim gap bor! Yo'q, qo'rqmang, yaxshi xabar.
+- **07** — Bolalarga muzqaymoq olib keldim, muzlatkichga solib qo'ydim. Ovqatdan keyin yeyishsin.
+- **08** — Yo'l yopiq ekan, aylanib o'tishga to'g'ri keldi. Shuning uchun biroz kechikdim.
+
+**Своими словами**
+
+- **09** — Bugun kuningiz qanday o'tdi? (расскажите, как прошёл день)
+- **10** — Eng yaxshi ko'rgan ovqatingizni qanday tayyorlaysiz? (как готовите любимое блюдо)
+- **11** — Yaqinda bo'lgan kulgili voqea. (смешной случай из недавнего)
+- **12** — Do'stingizni mehmonga taklif qiling va manzilni tushuntiring. (пригласите друга и объясните дорогу; адрес выдумайте)
+
+---
+
+## Человек 9 → `data/real/person9/`
+
+**Читать точно, в тишине**
+
+- **ref1** — Onam tikuvchi, bayramlarda hammamizga chiroyli ko'ylaklar tikib beradi.
+- **ref2** — Dam olish kunlari do'stlarim bilan daryo bo'yiga baliq oviga boramiz.
+- **ref3** — Uyimiz yonida yangi bog' ochildi, kechqurunlari odam juda ko'p bo'ladi.
+
+**Обычные голосовые**
+
+- **01** — Qalaysiz, sog'lig'ingiz yaxshimi? Ancha bo'ldi, ovozingizni eshitmaganimga.
+- **02** — Ertaga erta yo'lga chiqamiz, narsalaringizni bugun tayyorlab qo'ying.
+- **03** — Karta raqamingizni yuboring, kechagi tushlikning pulini o'tkazib beraman.
+- **04** — Bu ko'ylak menga katta kelibdi, almashtirsa bo'ladimi? Chekini saqlab qo'yganman.
+- **05** — Kuchugimiz bugun birinchi marta suzdi, hammamiz qirg'oqda kulib o'tirdik.
+- **06** — Chiroq o'chib qoldi, butun ko'cha qorong'i. Sizlarda ham shundaymi?
+- **07** — Hisobotni tugatdim, endi uni boshliqqa yuboraman. Bir ko'z yugurtirib bera olasizmi?
+- **08** — Mayli, kelishdik unda! Ertaga soat uchda, o'sha joyda ko'rishamiz.
+
+**Своими словами**
+
+- **09** — Bugun kuningiz qanday o'tdi? (расскажите, как прошёл день)
+- **10** — Eng yaxshi ko'rgan ovqatingizni qanday tayyorlaysiz? (как готовите любимое блюдо)
+- **11** — Yaqinda bo'lgan kulgili voqea. (смешной случай из недавнего)
+- **12** — Do'stingizni mehmonga taklif qiling va manzilni tushuntiring. (пригласите друга и объясните дорогу; адрес выдумайте)
+
+---
+
+## Человек 10 → `data/real/person10/`
+
+**Читать точно, в тишине**
+
+- **ref1** — Talabalik yillarim eng qiziqarli davr bo'lgan, hali ham do'stlarim bilan ko'rishib turamiz.
+- **ref2** — Har kuni ishdan keyin yarim soat piyoda yuraman, bu juda foydali.
+- **ref3** — Qizim maktabda she'r aytib berdi, hamma uni uzoq olqishladi.
+
+**Обычные голосовые**
+
+- **01** — Allo, siz qayerdasiz? Men kiraverishda turibman, ko'k kurtkadaman.
+- **02** — Yangi qo'shnilar ko'chib keldi, juda xushmuomala odamlar ekan. Kecha tanishib oldik.
+- **03** — Tish shifokoriga yozildim, chorshanba kuniga. O'zim ham biroz qo'rqyapman.
+- **04** — Gulni haftasiga bir marta sug'oring, ko'p suv quysangiz, chirib qoladi.
+- **05** — Uzr, kecha qo'ng'irog'ingizni eshitmabman, telefonim ovozsiz rejimda ekan.
+- **06** — Yordam bera olasizmi, shkafni yolg'iz ko'tarolmayapman! Besh daqiqalik ish.
+- **07** — Mevalarni yuvib stolga qo'ydim, bemalol olavering. Uzum ayniqsa shirin ekan.
+- **08** — Bugun oylik tushdi, kechqurun hammangizni somsaga taklif qilaman.
 
 **Своими словами**
 

@@ -32,7 +32,7 @@ def main():
         for batch in pq.ParquetFile(f).iter_batches(batch_size=64, columns=["path", "client_id", "duration"]):
             for r in batch.to_pylist():
                 spk = r["client_id"]
-                if not spk or not 2 <= (r["duration"] or 0) <= 15 or per_spk[spk] >= a.per_speaker:
+                if not spk or not 3 <= (r["duration"] or 0) <= 15 or per_spk[spk] >= a.per_speaker:
                     continue
                 d = os.path.join(a.out, "uv_" + spk)
                 os.makedirs(d, exist_ok=True)

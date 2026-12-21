@@ -16,7 +16,7 @@ python src/bot.py                                       # работает ср�
 python src/embed.py --data data --backbone xlsr
 python src/train_eval.py --emb models/emb_xlsr.npz --protocol logo     # метрики на невиданном генераторе
 python src/train_eval.py --emb models/emb_xlsr.npz --protocol speaker
-python src/train_eval.py --emb models/emb_xlsr.npz --fit_all           # -> models/head_xlsr.joblib, бот подхватит
+python src/train_eval.py --emb models/emb_xlsr.npz --fit_all           # подбор C и порогов -> models/head_xlsr.joblib + .json, бот подхватит
 ```
 ## Генерация и обучение на Kaggle
 1. Положить голоса согласившихся людей в `data/real/<имя>/*.ogg` (по 10+ голосовых от каждого; чем больше людей, тем честнее тест).
