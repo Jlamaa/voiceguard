@@ -1,130 +1,139 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VoiceGuard — проверка голоса</title>
+<link rel="icon" href="/assets/logo.svg">
 <style>
-  :root{--bg:#0b1220;--card:#131c2e;--line:#243049;--txt:#e8edf5;--mut:#8b98b0;
-        --g:#22c55e;--y:#eab308;--r:#ef4444;--b:#3b82f6}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;transition:background .6s}
-  body.green{background:#07210f} body.yellow{background:#2a1c05} body.red{background:#2c0b0b}
-  .wrap{max-width:1080px;margin:0 auto;padding:20px}
-  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-  .logo{font-weight:800;font-size:22px;letter-spacing:.5px}
-  .logo small{display:block;font-weight:400;font-size:13px;color:var(--mut);letter-spacing:0}
-  .pill{font-size:13px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
-  .pill i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#64748b;margin-right:7px}
-  .pill.on i{background:var(--g)}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
-  .grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:16px}
-  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  @font-face { font-family: 'Manrope'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(/assets/manrope-cyrillic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family: 'Manrope'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(/assets/manrope-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Manrope'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(/assets/manrope-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+  :root{--ink:#0c0d14;--mut:#6b7085;--line:#e6e7f1;--soft:#f3f4fb;--tint:#e9ebfb;--blue:#1e4fd8;
+        --green:#0f7a4d;--greenbg:#dff6ea;--yellow:#7d5600;--yellowbg:#fdf0cd;--red:#b4232c;--redbg:#fde3e4}
+  *{box-sizing:border-box} [hidden]{display:none!important}
+  html{background:#d9d6f3;scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);font:500 15px/1.45 Manrope,system-ui,Segoe UI,sans-serif}
+  .app{min-height:100vh;display:flex;flex-direction:column;padding:16px clamp(16px,2.4vw,44px) 10px;background:linear-gradient(180deg,#fbfbff,#eceafb 55%,#d9d6f3)}
+  h1,h2,p{margin:0} h1{font-size:30px;font-weight:600;letter-spacing:-.6px;line-height:1.2} h2{font-size:20px;font-weight:600;letter-spacing:-.3px}
+  .sub{color:var(--mut);font-size:14px} svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  button,a{font:inherit;color:inherit} button{cursor:pointer;border:0} :focus-visible{outline:3px solid #6f97ff;outline-offset:2px}
+
+  header{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;letter-spacing:-.6px;color:#0b1b3f} .brand svg{width:30px;height:36px} .brand b{color:var(--blue);font-weight:700}
+  nav{display:flex;gap:4px;flex-wrap:wrap} nav a{padding:10px 18px;border-radius:99px;text-decoration:none;color:var(--mut);font-size:14px} nav a:hover{color:var(--ink)} nav a.on{background:#000;color:#fff}
+  .pill{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:99px;background:#fff;font-size:14px}
+  #conn{margin-left:auto;color:var(--mut)} #conn i{width:9px;height:9px;border-radius:50%;background:#a3a8ba} #conn.on i{background:#24b279} #conn.on{color:var(--ink)}
+  .hello{margin:16px 0 14px}
+  .dot{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--soft);flex:none}
+  .lang{display:flex;padding:4px;border-radius:99px;background:#fff} .lang button{padding:7px 16px;border-radius:99px;background:none;color:var(--mut);font-size:14px;font-weight:600} .lang button[aria-pressed=true]{background:#000;color:#fff}
+
+  .grid{flex:1;display:grid;gap:14px;grid-template-rows:1fr auto;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.75fr)}
+  .card{position:relative;background:#fff;border-radius:26px;padding:20px 22px;min-width:0} .low{grid-column:1/-1}
+  .head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+
+  /* source: a stack of cards */
+  #src{display:flex;flex-direction:column}
+  .stack{position:relative;margin-top:44px;flex:1} .stack:before,.stack:after{content:"";position:absolute;left:14px;right:14px;top:-14px;height:60px;border-radius:22px;background:#eceef6} .stack:before{left:28px;right:28px;top:-26px;background:#f3f4f9}
+  .now{position:relative;z-index:1;height:100%;min-height:230px;display:flex;flex-direction:column;border-radius:22px;padding:18px;background:linear-gradient(180deg,#fafbfe,#eff0f8);box-shadow:0 -1px 0 #fff,0 10px 24px #4a4f7a14}
+  .now .dot{width:48px;height:48px;background:#fff;color:var(--blue)} .now .dot svg{width:22px;height:22px}
+  #srcName{font-size:18px;font-weight:600;margin-top:12px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} 
+  .meter{margin-top:16px;font-size:13px;color:var(--mut)} .bar{height:8px;margin-top:6px;border-radius:99px;background:#dfe2f0;overflow:hidden} .bar>div{height:100%;width:0;border-radius:99px;background:var(--blue);transition:width .15s}
+  .meter.first{margin-top:auto;padding-top:16px}
+  #state{margin-top:14px;font-size:13px;color:var(--mut);min-height:20px;overflow-wrap:anywhere} #state.err{color:var(--red);background:var(--redbg);padding:10px 14px;border-radius:14px}
+
   /* verdict */
-  #vcard{text-align:center;border-width:2px;transition:border-color .4s}
-  body.green #vcard{border-color:var(--g)} body.yellow #vcard{border-color:var(--y)} body.red #vcard{border-color:var(--r);animation:pulse 1.2s infinite}
-  @keyframes pulse{50%{box-shadow:0 0 0 10px #ef444433}}
-  #icon{font-size:64px;line-height:1}
-  #title{font-size:clamp(28px,4.5vw,46px);font-weight:800;margin:6px 0 2px}
-  #title2{color:var(--mut);font-size:15px}
-  #explain{font-size:18px;margin:12px auto 0;max-width:560px;min-height:3em}
-  #advice{display:none;margin:14px auto 0;max-width:560px;padding:12px 16px;border-radius:12px;font-weight:600}
-  body.red #advice{display:block;background:#7f1d1d;color:#fee2e2}
-  body.yellow #advice{display:block;background:#713f12;color:#fef9c3}
-  body.green #advice{display:block;background:#14532d;color:#dcfce7}
-  /* scale */
-  .scale{position:relative;height:16px;border-radius:99px;margin:22px 0 6px;
-         background:linear-gradient(90deg,var(--g) 0 35%,var(--y) 35% 65%,var(--r) 65% 100%);opacity:.85}
-  #marker{position:absolute;top:-7px;width:6px;height:30px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #000a;left:0%;transition:left .7s;display:none}
-  .labels{display:flex;font-size:13px;color:var(--mut)}
-  .labels span{flex:1;text-align:center}.labels span:nth-child(1){flex:35}.labels span:nth-child(2){flex:30}.labels span:nth-child(3){flex:35}
-  /* progress / mic */
-  .row{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:14px;color:var(--mut)}
-  .bar{flex:1;height:10px;border-radius:99px;background:#0006;overflow:hidden}
-  .bar>div{height:100%;width:0;background:var(--b);transition:width .15s}
-  #mic{background:linear-gradient(90deg,var(--g),var(--y) 70%,var(--r))}
-  #state{font-size:15px;margin-top:12px;color:var(--mut);min-height:1.4em}
-  #state.err{color:#fecaca;background:#7f1d1d;padding:10px 14px;border-radius:10px}
-  /* controls */
-  .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
-  button,label.btn{border:0;border-radius:12px;padding:14px 22px;font-size:17px;font-weight:600;cursor:pointer;color:#fff;background:#1f2a40}
-  button.primary{background:var(--b)} button.stop{background:#b91c1c}
-  button:hover,label.btn:hover{filter:brightness(1.15)}
-  .hint{font-size:13px;color:var(--mut);text-align:center;margin-top:8px}
-  /* side */
-  h3{margin:0 0 10px;font-size:15px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
-  ol{margin:0;padding-left:20px} ol li{margin:6px 0}
-  .legend div{display:flex;gap:10px;margin:8px 0;align-items:flex-start}
-  .legend b{white-space:nowrap}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-  .stats div{background:#0004;border-radius:12px;padding:10px 4px}
-  .stats b{display:block;font-size:24px}.stats span{font-size:12px;color:var(--mut)}
-  canvas{width:100%;height:120px;display:block}
-  .tl-head{display:flex;justify-content:space-between;align-items:center}
-  .tl-head span{font-size:12px;color:var(--mut)}
-  footer{margin:18px 0 4px;text-align:center;font-size:12px;color:var(--mut)}
-  #detail{cursor:pointer;text-decoration:underline dotted}
+  #vcard{display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;padding-bottom:20px}
+  #vcard .head{align-self:stretch;text-align:left} #orb{width:clamp(170px,22vh,270px);aspect-ratio:1;margin:auto 0 6px}
+  #title{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.6px;text-wrap:balance} #explain{font-size:14px;margin-top:8px;max-width:38ch}
+  .say{min-height:96px} .note{min-height:62px;display:grid;place-items:center}
+  .red #title{color:var(--red)} .yellow #title{color:var(--yellow)} .green #title{color:var(--green)}
+  #advice{padding:11px 16px;border-radius:16px;font-weight:700;text-wrap:balance}
+  .red #advice{background:#c62832;color:#fff} .yellow #advice{background:var(--yellowbg);color:var(--yellow)} .green #advice{background:var(--greenbg);color:var(--green)}
+  .scale{position:relative;align-self:stretch;height:8px;margin:12px 4px 6px;border-radius:99px;background:linear-gradient(90deg,#5fcf9f 0 34.5%,#fff 34.5% 35.5%,#f4c953 35.5% 64.5%,#fff 64.5% 65.5%,#ee6b73 65.5%)}
+  #marker{position:absolute;top:-6px;width:8px;height:20px;border-radius:9px;background:#000;border:2px solid #fff;transition:left .7s} .labels{align-self:stretch;display:grid;grid-template-columns:35fr 30fr 35fr;font-size:12px;color:var(--mut)}
+  #wave{width:100%;height:38px;margin-top:4px}
+  .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:-6px}
+  #pick{display:inline-flex;align-items:center;gap:12px;padding:6px 24px 6px 6px;border-radius:99px;background:#fff;font-size:16px;font-weight:600;box-shadow:0 0 0 1.5px #d5d8ea} #pick .dot{width:44px;height:44px} #pick:hover{box-shadow:0 0 0 1.5px #000}
+  #toggle{display:inline-flex;align-items:center;gap:14px;padding:6px 28px 6px 6px;border-radius:99px;background:#000;color:#fff;font-size:16px;font-weight:600;box-shadow:0 0 0 4px #dcdcf6} #toggle .dot{width:44px;height:44px;background:#fff;color:#000} #toggle:hover{background:#1c1f2c} #toggle.stop{background:#b4232c}
+
+  /* history */
+  #hist{display:flex;flex-direction:column} .nums{display:flex;gap:34px;margin-top:34px;flex-wrap:wrap} .nums span{display:block;font-size:13px;color:var(--mut)} .nums b{font-size:28px;font-weight:600;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+  .plot{position:relative;flex:1;min-height:200px;margin-top:10px} #tl{position:absolute;inset:0;width:100%;height:100%} #empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);text-align:center}
+  .axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px}
+  #hist .head{padding-right:190px} #snap{position:absolute;top:20px;right:20px;background:#fff;white-space:nowrap;padding:12px 16px;border-radius:18px;box-shadow:0 8px 26px #3b3f7026;font-size:13px;min-width:170px} #snap b{display:block;font-size:14px} #snapTime{color:var(--mut);font-variant-numeric:tabular-nums}
+  .chip{display:inline-block;padding:4px 11px;border-radius:9px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--tint);color:#30407c} #snapChip{margin-top:6px}
+  .chip.green{background:var(--greenbg);color:var(--green)} .chip.yellow{background:var(--yellowbg);color:var(--yellow)} .chip.red{background:var(--redbg);color:var(--red)}
+
+  /* steps */
+  #how{padding-bottom:16px} .inline{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+  ol{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px} ol li{display:flex;gap:12px}
+  ol .n{display:grid;flex:none;place-items:center;width:35px;height:28px;border-radius:99px;background:var(--tint);font-size:13px;font-weight:700;color:#30407c} ol b{display:block;font-weight:600} ol li div>span{color:var(--mut);font-size:14px}
+  footer{margin-top:8px;text-align:center;font-size:13px;color:#565b74} #detail{background:none;padding:4px;text-decoration:underline dotted}
+
+  @media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))} #vcard{order:-1} #hist{grid-column:span 2} .grid{grid-template-rows:none} ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)} .grid>*{grid-column:auto!important} ol{grid-template-columns:minmax(0,1fr)} #hist .head{display:block;padding-right:0} #snap{position:static;margin-top:12px;box-shadow:none;padding:0} h1{font-size:25px} nav{display:none} #conn{order:3;margin-left:0} .lang{margin-left:auto} .now{min-height:210px}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
-<div class="wrap">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+</defs></svg>
+<div class="app">
   <header>
-    <div class="logo">🛡 VoiceGuard<small>Живой голос или клон нейросети? · Jonli ovozmi yoki sun'iy intellekt?</small></div>
-    <div class="pill" id="conn"><i></i><span>сервер: не подключён (включится при старте)</span></div>
+    <div class="brand"><svg viewBox="0 0 200 240" aria-hidden="true"><path d="M100 8 L16 38 V112 C16 168 52 210 100 232 Z" fill="#1E4FD8"/><path d="M100 8 L184 38 V112 C184 168 148 210 100 232 Z" fill="#3B8CF5"/><path d="M100 30 L37 52 V112 C37 156 64 190 100 208 C136 190 163 156 163 112 V52 Z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><g fill="#fff"><rect x="53" y="110" width="10" height="20" rx="5"/><rect x="70" y="95" width="10" height="50" rx="5"/><rect x="87" y="80" width="10" height="80" rx="5"/><rect x="103" y="90" width="10" height="60" rx="5"/><rect x="120" y="100" width="10" height="40" rx="5"/><rect x="137" y="110" width="10" height="20" rx="5"/></g></svg><span>Voice<b>Guard</b></span></div>
+    <nav data-label="nav"><a class="on" href="#vcard" data-i="n_check"></a><a href="#hist" data-i="n_hist"></a><a href="#how" data-i="n_how"></a></nav>
+    <div class="pill" id="conn"><i></i><span id="connTxt"></span></div>
+    <div class="lang" role="group" aria-label="Til / Язык"><button data-lang="uz" lang="uz">O'zbekcha</button><button data-lang="ru" lang="ru">Русский</button></div>
   </header>
 
-  <div class="grid">
-    <div>
-      <div class="card" id="vcard">
-        <div id="icon">🎙</div>
-        <div id="title">Готов к проверке</div>
-        <div id="title2">Tekshirishga tayyor</div>
-        <div id="explain">Нажмите «Включить микрофон» и скажите несколько фраз, либо загрузите аудиофайл.</div>
-        <div id="advice"></div>
+  <div class="hello"><h1 data-i="h1"></h1><p class="sub" data-i="h1sub"></p></div>
+  <input id="file" type="file" accept="audio/*,video/*" hidden>
 
-        <div class="scale"><div id="marker"></div></div>
-        <div class="labels"><span>🟢 Живой голос</span><span>🟡 Не уверен</span><span>🔴 Клон ИИ</span></div>
+  <main class="grid">
+    <section class="card" id="src">
+      <h2 data-i="src"></h2><p class="sub" data-i="srcsub"></p>
+      <div class="stack"><div class="now">
+        <span class="dot"><svg class="i" id="srcIcon"><use href="#i-mic"/></svg></span>
+        <div id="srcName"></div><p class="sub" id="srcKind"></p>
+        <div class="meter first"><span data-i="level"></span><div class="bar"><div id="mic"></div></div></div>
+        <div class="meter" id="collectRow"><span id="collectTxt"></span><div class="bar"><div id="collect"></div></div></div>
+      </div></div>
+      <div id="state" role="status"></div>
+    </section>
 
-        <div class="row" id="collectRow"><span id="collectTxt" style="min-width:150px;text-align:left">Сбор звука: 0 / 4 с</span><div class="bar"><div id="collect"></div></div></div>
-        <div class="row"><span style="min-width:150px;text-align:left">Уровень микрофона</span><div class="bar"><div id="mic"></div></div></div>
-        <div id="state"></div>
+    <section class="card" id="vcard">
+      <div class="head"><h2 data-i="verdict"></h2><span class="chip" id="phase"></span></div>
+      <canvas id="orb" aria-hidden="true"></canvas>
+      <div class="say" aria-live="polite"><div id="title"></div><p id="explain"></p></div>
+      <div class="note"><div id="advice"></div></div>
+      <div class="scale" aria-hidden="true"><div id="marker"></div></div>
+      <div class="labels" aria-hidden="true"><span data-i="b_green"></span><span data-i="b_yellow"></span><span data-i="b_red"></span></div>
+      <canvas id="wave" aria-hidden="true"></canvas>
+      <div class="acts"><button id="toggle"><span class="dot"><svg class="i" id="toggleIcon"><use href="#i-mic"/></svg></span><span id="toggleTxt"></span></button>
+        <button id="pick"><span class="dot"><svg class="i"><use href="#i-file"/></svg></span><span data-i="pick"></span></button></div>
+    </section>
 
-        <div class="controls">
-          <button class="primary" id="toggle">🎙 Включить микрофон</button>
-          <label class="btn">📁 Проверить файл <input id="file" type="file" accept="audio/*,video/*" hidden></label>
-        </div>
-        <div class="hint">Файл — запись голосового или клона: он проиграется и будет проверен так же, как живая речь.</div>
-      </div>
+    <section class="card" id="hist">
+      <div class="head"><div><h2 data-i="hist"></h2><p class="sub" data-i="histsub"></p></div>
+        <div id="snap" hidden><b data-i="last"></b><span id="snapTime"></span><br><span class="chip" id="snapChip"></span></div></div>
+      <div class="nums"><div><span data-i="s_n"></span><b id="s_n">0</b></div><div><span data-i="s_r"></span><b id="s_r">0%</b></div><div><span data-i="s_t"></span><b id="s_t">0:00</b></div></div>
+      <div class="plot"><canvas id="tl" role="img" data-label="chart"></canvas><div id="empty" data-i="empty"></div></div>
+      <div class="axis"><span data-i="earlier"></span><span data-i="now"></span></div>
+    </section>
 
-      <div class="card" style="margin-top:16px">
-        <div class="tl-head"><h3 style="margin:0">История проверок</h3><span>каждый столбик = 1 проверка · последние 2 минуты</span></div>
-        <canvas id="tl" width="1800" height="240"></canvas>
-      </div>
-    </div>
-
-    <div>
-      <div class="card">
-        <h3>Как пользоваться</h3>
-        <ol>
-          <li>Нажмите «Включить микрофон» и разрешите доступ.</li>
-          <li>Говорите или включите запись рядом с микрофоном.</li>
-          <li>Через ~5 секунд появится вердикт. Он обновляется каждую секунду.</li>
-        </ol>
-      </div>
-      <div class="card legend" style="margin-top:16px">
-        <h3>Что значат цвета</h3>
-        <div><b>🟢 Живой</b><span>признаков синтеза не найдено</span></div>
-        <div><b>🟡 Не уверен</b><span>сигнал неоднозначный: проверьте другим способом</span></div>
-        <div><b>🔴 Клон</b><span>есть признаки искусственного голоса. Не переводите деньги, перезвоните сами по известному номеру</span></div>
-      </div>
-      <div class="card" style="margin-top:16px">
-        <h3>За эту сессию</h3>
-        <div class="stats">
-          <div><b id="s_n">0</b><span>проверок</span></div>
-          <div><b id="s_r">0%</b><span>с признаками клона</span></div>
-          <div><b id="s_t">0:00</b><span>речи проверено</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <footer>Это подсказка, а не гарантия: система оценивает признаки синтеза и может ошибаться. · <span id="detail">технические детали</span> <span id="tech"></span></footer>
+    <section class="card low" id="how">
+      <div class="inline"><h2 data-i="how"></h2><p class="sub" data-i="howsub"></p></div>
+      <ol>
+        <li><span class="n">1</span><div><b data-i="st1"></b><span data-i="st1b"></span></div></li>
+        <li><span class="n">2</span><div><b data-i="st2"></b><span data-i="st2b"></span></div></li>
+        <li><span class="n">3</span><div><b data-i="st3"></b><span data-i="st3b"></span></div></li>
+        <li><span class="n">4</span><div><b data-i="st4"></b><span data-i="st4b"></span></div></li>
+      </ol>
+    </section>
+  </main>
+  <footer><span data-i="foot"></span> <button id="detail" data-i="detail"></button> <span id="tech" hidden></span></footer>
 </div>
-
 <script>
 let ws, ctx, stream, node, an, src=null, cfg={fake:.65,real:.35}, hist=[], ema=null, sent=0, got=false, running=false, starting=false, nScore=0, nRed=0, raf=0;
 const $=id=>document.getElementById(id);
@@ -133,46 +142,111 @@ process(i){const x=i[0][0];if(!x)return true;for(let k=0;k<x.length;k++){this.p+
 if(this.b.length>=1600){const o=new Int16Array(this.b.length);for(let k=0;k<o.length;k++)o[k]=Math.max(-1,Math.min(1,this.b[k]))*32767;this.port.postMessage(o.buffer,[o.buffer]);this.b=[]}return true}}
 registerProcessor('p',P)`;
 
-const BAND={
- green:{icon:'🟢',t:'Похоже на живой голос',t2:'Jonli ovozga o\'xshaydi',e:'Признаков искусственного синтеза не обнаружено.',a:'Но если просят деньги или срочный перевод — всё равно перезвоните сами.'},
- yellow:{icon:'🟡',t:'Не уверен',t2:'Ishonchim komil emas',e:'Сигнал неоднозначный: возможен и живой голос, и качественная подделка.',a:'Перезвоните человеку сами по известному вам номеру и проверьте.'},
- red:{icon:'🔴',t:'Похоже на клон нейросети!',t2:'Sun\'iy intellekt ovoziga o\'xshaydi!',e:'Найдены признаки искусственно созданного голоса.',a:'Не переводите деньги! Положите трубку и перезвоните сами по известному номеру.'}};
+const TXT={
+ru:{nav:'Разделы',chart:'График последних проверок',n_check:'Проверка',n_hist:'История',n_how:'Как пользоваться',h1:'Живой голос или клон нейросети?',h1sub:'Включите микрофон или файл, и VoiceGuard оценит, настоящий ли это голос',
+ pick:'Проверить файл',mic_on:'Включить микрофон',mic_off:'Остановить',src:'Источник',srcsub:'Что сейчас проверяется',src_none:'Источник не выбран',src_nonek:'Микрофон или аудиофайл',src_mic:'Микрофон',src_mick:'Живая речь, прямо сейчас',src_filek:'Аудиофайл',level:'Уровень звука',collect:'Сбор звука: {0} / 4 с',
+ verdict:'Вердикт',hist:'История проверок',histsub:'Одна линия — одна проверка, примерно раз в секунду',last:'Последняя проверка',s_n:'Проверок',s_r:'С признаками клона',s_t:'Звука прослушано',earlier:'раньше',now:'сейчас',empty:'Здесь появятся результаты проверок',above:'выше — клон',below:'ниже — живой голос',
+ how:'Как пользоваться',howsub:'Вердикт примерно через 5 секунд',st1:'Включите микрофон или выберите файл',st1b:'Браузер попросит разрешение на микрофон',st2:'Говорите или включите запись рядом',st2b:'Паузы и тишина не проверяются',st3:'Смотрите на вердикт',st3b:'Он обновляется примерно каждую секунду',st4:'Просят деньги? Перезвоните сами',st4b:'По номеру, который вы знали раньше',
+ foot:'Это подсказка, а не гарантия: система может ошибаться.',detail:'Технические детали',tech:'модель: {0}',tech2:'модель: {0} · индекс {1} · уровень {2}',
+ c_wait:'сервер подключится при старте',c_on:'сервер подключён',c_off:'сервер: нет связи',
+ b_green:'Живой голос',b_yellow:'Не уверен',b_red:'Клон ИИ',p_idle:'Ожидание',p_req:'Подключение',p_col:'Слушаю',p_no:'Тишина',p_check:'Проверка идёт',p_done:'Файл проверен',
+ t_idle:'Готов к проверке',e_idle:'Включите микрофон и скажите несколько фраз или выберите аудиофайл.',t_req:'Подключаюсь…',e_req:'Если браузер спросит, разрешите доступ к микрофону.',t_col:'Слушаю…',e_col:'Для первой проверки нужно около 4 секунд речи. Продолжайте говорить.',t_no:'Не слышу речь',e_no:'Говорите громче или поднесите микрофон ближе.',
+ t_green:'Похоже на живой голос',e_green:'Признаков искусственного синтеза не обнаружено.',a_green:'Если просят деньги, всё равно перезвоните сами.',t_yellow:'Не уверен',e_yellow:'Возможен и живой голос, и качественная подделка.',a_yellow:'Перезвоните сами по известному вам номеру и проверьте.',t_red:'Похоже на клон нейросети!',e_red:'Найдены признаки искусственно созданного голоса.',a_red:'Не переводите деньги! Перезвоните сами по известному номеру.',
+ pause:'Пауза в речи, жду голос…',retry:'Связь с сервером потеряна, переподключаюсь… ({0})',noserver:'Нет связи с сервером. Нажмите кнопку ещё раз.',nosound:'Микрофон не передаёт звук. Проверьте, что он включён и не занят другой программой.',stopped:'Остановлено.',micgone:'Микрофон отключился. Нажмите кнопку ещё раз.',play:'Проигрывается: {0} ({1} с)',file_end:'Файл закончился. Вердикт — по последним секундам записи.',file_short:'Файл закончился, но речи для проверки не хватило. Нужно хотя бы 5 секунд.',
+ err:'Ошибка: {0}',err_https:'Микрофон работает только на http://localhost:8000 на этом компьютере или по HTTPS. На других устройствах используйте «Проверить файл».',err_deny:'Нет доступа к микрофону. Разрешите его в настройках сайта слева от адреса и повторите.',err_nomic:'Микрофон не найден. Подключите его или используйте «Проверить файл».',err_file:'Не удалось открыть этот файл. Попробуйте другой аудиофайл.',err_srv:'Сервер недоступен. Проверьте, что он запущен, и повторите.'},
+uz:{nav:"Bo'limlar",chart:"So'nggi tekshiruvlar grafigi",n_check:'Tekshirish',n_hist:'Tarix',n_how:'Qanday foydalaniladi',h1:"Jonli ovozmi yoki sun'iy intellekt?",h1sub:"Mikrofonni yoqing yoki fayl tanlang, VoiceGuard ovoz haqiqiymi, baholab beradi",
+ pick:'Faylni tekshirish',mic_on:'Mikrofonni yoqish',mic_off:"To'xtatish",src:'Manba',srcsub:'Hozir nima tekshirilyapti',src_none:'Manba tanlanmagan',src_nonek:'Mikrofon yoki audiofayl',src_mic:'Mikrofon',src_mick:'Jonli nutq, ayni paytda',src_filek:'Audiofayl',level:'Ovoz balandligi',collect:"Ovoz yig'ilmoqda: {0} / 4 s",
+ verdict:'Xulosa',hist:'Tekshiruvlar tarixi',histsub:'Bitta chiziq — bitta tekshiruv, taxminan har soniyada',last:"So'nggi tekshiruv",s_n:'Tekshiruvlar',s_r:'Klon belgilari bor',s_t:'Tinglangan ovoz',earlier:'avval',now:'hozir',empty:"Tekshiruv natijalari shu yerda ko'rinadi",above:'yuqorida — klon',below:'pastda — jonli ovoz',
+ how:'Qanday foydalaniladi',howsub:'Xulosa taxminan 5 soniyada chiqadi',st1:'Mikrofonni yoqing yoki fayl tanlang',st1b:"Brauzer mikrofonga ruxsat so'raydi",st2:"Gapiring yoki yozuvni yaqinroqda qo'ying",st2b:'Pauza va sukunat tekshirilmaydi',st3:'Xulosaga qarang',st3b:'U taxminan har soniyada yangilanadi',st4:"Pul so'rashyaptimi? O'zingiz qo'ng'iroq qiling",st4b:"Avvaldan bilgan raqamingizga",
+ foot:"Bu maslahat, kafolat emas: tizim xato qilishi mumkin.",detail:'Texnik tafsilotlar',tech:'model: {0}',tech2:"model: {0} · indeks {1} · ovoz {2}",
+ c_wait:'server boshlaganda ulanadi',c_on:'server ulangan',c_off:"server: aloqa yo'q",
+ b_green:'Jonli ovoz',b_yellow:'Aniq emas',b_red:"Sun'iy klon",p_idle:'Kutilmoqda',p_req:'Ulanmoqda',p_col:'Tinglayapman',p_no:'Sukunat',p_check:'Tekshirilmoqda',p_done:'Fayl tekshirildi',
+ t_idle:'Tekshirishga tayyor',e_idle:'Mikrofonni yoqib, bir necha gap ayting yoki audiofayl tanlang.',t_req:'Ulanmoqda…',e_req:"Brauzer so'rasa, mikrofonga ruxsat bering.",t_col:'Tinglayapman…',e_col:'Birinchi tekshiruv uchun taxminan 4 soniya nutq kerak. Gapirishda davom eting.',t_no:'Nutq eshitilmayapti',e_no:'Balandroq gapiring yoki mikrofonni yaqinroq tuting.',
+ t_green:"Jonli ovozga o'xshaydi",e_green:"Sun'iy ovoz belgilari topilmadi.",a_green:"Pul so'rashsa, baribir o'zingiz qo'ng'iroq qiling.",t_yellow:'Ishonchim komil emas',e_yellow:"Jonli ovoz ham, sifatli soxta ovoz ham bo'lishi mumkin.",a_yellow:"O'zingiz bilgan raqamga qo'ng'iroq qilib, tekshiring.",t_red:"Sun'iy intellekt ovoziga o'xshaydi!",e_red:"Sun'iy yaratilgan ovoz belgilari topildi.",a_red:"Pul yubormang! O'zingiz bilgan raqamga qo'ng'iroq qiling.",
+ pause:'Pauza, ovozni kutyapman…',retry:"Server bilan aloqa uzildi, qayta ulanmoqda… ({0})",noserver:"Server bilan aloqa yo'q. Tugmani yana bosing.",nosound:"Mikrofondan ovoz kelmayapti. U yoqilganini va boshqa dastur band qilmaganini tekshiring.",stopped:"To'xtatildi.",micgone:"Mikrofon uzildi. Tugmani yana bosing.",play:"Ijro etilmoqda: {0} ({1} s)",file_end:"Fayl tugadi. Xulosa yozuvning so'nggi soniyalari bo'yicha.",file_short:"Fayl tugadi, lekin tekshirish uchun nutq yetmadi. Kamida 5 soniya kerak.",
+ err:'Xato: {0}',err_https:"Mikrofon faqat shu kompyuterda http://localhost:8000 manzilida yoki HTTPS orqali ishlaydi. Boshqa qurilmalarda «Faylni tekshirish»dan foydalaning.",err_deny:"Mikrofonga ruxsat yo'q. Manzil chap tomonidagi sayt sozlamalarida ruxsat bering va qaytadan urining.",err_nomic:"Mikrofon topilmadi. Uni ulang yoki «Faylni tekshirish»dan foydalaning.",err_file:"Bu faylni ochib bo'lmadi. Boshqa audiofaylni sinab ko'ring.",err_srv:"Server ishlamayapti. U ishga tushirilganini tekshirib, qaytadan urining."}};
+let lang='ru'; try{lang=localStorage.getItem('vg_lang')||lang}catch(e){} if(!TXT[lang])lang='ru';
+const t=(k,...a)=>(TXT[lang][k]??k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
+let shown='idle', srcNow=['none',''], connKey='c_wait', stateNow=['',false,[]], techNow=null, collected='0', fileDone=false;
+const put=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v};
+function conn(k){connKey=k;$('conn').className=k==='c_on'?'pill on':'pill';put('connTxt',t(k))}
+function tech(...a){techNow=a;put('tech',a.length>1?t('tech2',...a):t('tech',...a))}
+function collecting(v){collected=v;put('collectTxt',t('collect',v))}
+function setLang(l){lang=l;try{localStorage.setItem('vg_lang',l)}catch(e){} document.documentElement.lang=l;
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll('[data-label]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.label)));
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+  view(shown);source(...srcNow);conn(connKey);setState(stateNow[0],stateNow[1],...stateNow[2]);collecting(collected);if(techNow)tech(...techNow);
+  put('toggleTxt',t(running?'mic_off':'mic_on'));if(lastP!==null)$('snapChip').textContent=t('b_'+band(lastP));draw()}
 function band(p){return p>=cfg.fake?'red':p<=cfg.real?'green':'yellow'}
-function setState(t,err){const s=$('state');s.className=err?'err':'';s.textContent=t||''}
+function setState(k,err,...a){stateNow=[k||'',!!err,a];const s=$('state');s.className=err?'err':'';put('state',k?t(k,...a):'')}
 
 function view(mode){  // idle | requesting | collecting | nospeech | result
-  document.body.className=mode==='result'?band(ema):'';
-  const set=(i,t,t2,e)=>{$('icon').textContent=i;$('title').textContent=t;$('title2').textContent=t2;$('explain').textContent=e};
-  $('marker').style.display=mode==='result'?'block':'none';
+  shown=mode; const res=mode==='result', b=res?band(ema):''; document.body.className=b; mood=res?b:mode;
+  $('marker').style.display=res?'block':'none';
   $('collectRow').style.visibility=mode==='collecting'?'visible':'hidden';
-  if(mode==='idle')set('🎙','Готов к проверке','Tekshirishga tayyor','Нажмите «Включить микрофон» и скажите несколько фраз, либо загрузите аудиофайл.');
-  if(mode==='requesting')set('⏳','Запрашиваю микрофон…','Mikrofon so\'ralmoqda','Разрешите доступ к микрофону во всплывающем окне браузера.');
-  if(mode==='collecting')set('👂','Слушаю…','Tinglayapman','Нужно ~4 секунды речи для первой проверки. Продолжайте говорить.');
-  if(mode==='nospeech')set('🔇','Не слышу речь','Nutq eshitilmayapti','Говорите громче или поднесите микрофон ближе. Паузы и тишина не проверяются.');
-  if(mode==='result'){const b=BAND[band(ema)];set(b.icon,b.t,b.t2,b.e);$('advice').textContent=b.a}
-  if(mode!=='result')$('advice').style.display='none'; else $('advice').style.display='';
-}
+  const k=res?b:{idle:'idle',requesting:'req',collecting:'col',nospeech:'no'}[mode];
+  put('phase',t(res?(fileDone?'p_done':'p_check'):'p_'+k)); put('title',t('t_'+k)); put('explain',t('e_'+k));
+  $('advice').style.display=res?'':'none'; if(res)put('advice',t('a_'+b))}
 function update(p){
-  ema=ema===null?p:.5*ema+.5*p; hist.push(p); if(hist.length>120)hist.shift();
+  lastP=p;ema=ema===null?p:.5*ema+.5*p; hist.push(p); if(hist.length>120)hist.shift();
   nScore++; if(band(p)==='red')nRed++;
   $('marker').style.left='calc('+Math.min(99,Math.max(0,ema*100))+'% - 3px)';
   view('result'); if(band(ema)==='red')beep(); draw();
-  $('s_n').textContent=nScore; $('s_r').textContent=Math.round(100*nRed/nScore)+'%';
-  const s=nScore+3;$('s_t').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  snapshot(p);$('s_n').textContent=nScore; $('s_r').textContent=Math.round(100*nRed/nScore)+'%';
+  const s=Math.round(sent/16000);$('s_t').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 }
 let lastBeep=0;function beep(){if(Date.now()-lastBeep<4000||!ctx)return;lastBeep=Date.now();
   const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.12;o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.25)}
 
-function draw(){const c=$('tl'),g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
-  [[cfg.real,'#22c55e'],[cfg.fake,'#ef4444']].forEach(([v,col])=>{g.strokeStyle=col+'88';g.setLineDash([8,8]);g.lineWidth=2;g.beginPath();g.moveTo(0,H*(1-v));g.lineTo(W,H*(1-v));g.stroke()});
-  g.setLineDash([]);g.font='22px system-ui';g.fillStyle='#8b98b0';g.fillText('граница «клон»',8,H*(1-cfg.fake)-6);g.fillText('граница «живой»',8,H*(1-cfg.real)-6);
-  const w=W/120, off=120-hist.length;
-  hist.forEach((p,i)=>{g.fillStyle={green:'#22c55e',yellow:'#eab308',red:'#ef4444'}[band(p)];const h=Math.max(6,H*p);g.fillRect((i+off)*w+1,H-h,w-2,h)});
-  if(!hist.length){g.fillStyle='#8b98b0';g.textAlign='center';g.fillText('Здесь появятся результаты проверок',W/2,H/2);g.textAlign='left'}}
+const COL={green:'#1fa971',yellow:'#e0a100',red:'#e5484d'};
+const RGB={idle:[79,124,247],green:[36,178,121],yellow:[240,180,41],red:[236,72,84]};
+let mood='idle', level=0, lastP=null;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h} const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);return[g,r.width,r.height]}
+
+// history: one slanted line per check, height = how synthetic the voice sounds
+const SHOW=60;
+function draw(){const [g,W,H]=fit($('tl')),top=14,bot=H-10,y=v=>bot-(bot-top)*v,lean=16;
+  g.font='500 12px Manrope,system-ui';
+  [[cfg.fake,COL.red,t('above')],[cfg.real,COL.green,t('below')]].forEach(([v,c,label])=>{
+    g.strokeStyle=c+'66';g.setLineDash([3,5]);g.lineWidth=1;g.beginPath();g.moveTo(0,y(v));g.lineTo(W,y(v));g.stroke();g.setLineDash([]);
+    g.fillStyle='#6b7085';g.fillText(label,2,v===cfg.fake?y(v)-6:y(v)+16)});
+  const a=hist.slice(-SHOW),s=(W-lean-150)/SHOW,x0=W-lean-6-a.length*s;
+  g.lineCap='round';
+  a.forEach((p,i)=>{const c=COL[band(p)],x=x0+(i+1)*s,t=y(Math.max(.03,p)),dx=lean*(bot-t)/(bot-top);
+    g.strokeStyle=c;g.globalAlpha=.35+.65*(i+1)/a.length;g.lineWidth=Math.min(3,s*.5);g.beginPath();g.moveTo(x,bot);g.lineTo(x-dx,t);g.stroke();
+    g.fillStyle=c;g.beginPath();g.arc(x-dx,t,2.6,0,7);g.fill()});
+  g.globalAlpha=1;
+  $('empty').hidden=!!hist.length}
+function snapshot(p){const b=band(p);$('snap').hidden=false;$('snapTime').textContent=new Date().toLocaleTimeString('ru-RU');
+  $('snapChip').textContent=t('b_'+b);$('snapChip').className='chip '+b}
+function source(kind,name){srcNow=[kind,name];put('srcName',kind==='file'?name:t(kind==='mic'?'src_mic':'src_none'));
+  put('srcKind',t({file:'src_filek',mic:'src_mick',none:'src_nonek'}[kind]));
+  $('srcIcon').innerHTML='<use href="#'+(kind==='file'?'i-file':'i-mic')+'"/>'}
+
+// the flower: petals breathe with the sound level and take the colour of the verdict
+let cur=RGB.idle.slice();
+function orb(t){const [g,W,H]=fit($('orb')),R=Math.min(W,H)/2-6,to=RGB[mood]||RGB.idle;
+  cur=cur.map((v,i)=>v+(to[i]-v)*(calm?1:.06));const rgb=a=>'rgba('+cur.map(Math.round)+','+a+')',k=calm?0:t/1000;
+  g.translate(W/2,H/2);
+  [[1,8,.075,.13],[.84,8,.085,.17],[.64,6,.1,.3],[.42,6,.12,.55]].forEach(([s,n,d,al],j)=>{
+    const r=R*s*(.93+.07*Math.min(1,level*2)),rot=k*(j%2?-.12:.1)+j*.4;g.beginPath();
+    for(let q=0;q<=180;q++){const f=q/180*Math.PI*2,z=r*(1-d+d*Math.cos(n*f)*(1+level));const X=Math.cos(f+rot)*z,Y=Math.sin(f+rot)*z;q?g.lineTo(X,Y):g.moveTo(X,Y)}
+    const gr=g.createRadialGradient(0,0,r*.1,0,0,r);gr.addColorStop(0,'rgba(255,255,255,.75)');gr.addColorStop(.55,rgb(al));gr.addColorStop(1,rgb(al*1.7));
+    g.fillStyle=gr;g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.4;g.stroke()});
+  g.fillStyle='#fff';g.beginPath();g.arc(0,0,R*.055,0,7);g.fill()}
+function bars(){const [g,W,H]=fit($('wave')),n=Math.floor(W/9);let d=null;
+  if(an&&running){d=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(d)}
+  for(let i=0;i<n;i++){const m=Math.abs(i-n/2)/(n/2),v=d?d[2+Math.floor(m*60)]/255:0,h=4+v*(H-8),x=i*9+2;
+    const gr=g.createLinearGradient(0,H-h,0,H);gr.addColorStop(0,'rgba('+cur.map(Math.round)+',.75)');gr.addColorStop(1,'rgba('+cur.map(Math.round)+',.06)');
+    g.fillStyle=gr;g.fillRect(x,H-h,3,h)}}
+function frame(t){orb(t);bars();requestAnimationFrame(frame)}
 
 function meter(){ if(!an)return; const d=new Uint8Array(an.fftSize); an.getByteTimeDomainData(d);
   let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128)/128);
-  $('mic').style.width=Math.min(100,m*220)+'%'; raf=requestAnimationFrame(meter)}
+  level+=(m-level)*.25;$('mic').style.width=Math.min(100,m*220)+'%'; raf=requestAnimationFrame(meter)}
 
 let modReady=null, retries=0, lastSent=-1, wd=0;
 function ensureCtx(){            // MUST run synchronously inside the click handler (autoplay policy)
@@ -183,15 +257,16 @@ function openWS(){return new Promise((res,rej)=>{
   try{ws&&ws.close()}catch(e){}
   const w=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws'); w.binaryType='arraybuffer';
   w.onmessage=e=>{const m=JSON.parse(e.data);
-    if(m.type==='hello'){cfg=m;$('conn').className='pill on';$('conn span').textContent='сервер подключён';$('tech').textContent='· модель: '+m.mode}
-    else if(m.type==='silence'){ if(running&&!got)view(sent/16000>=4?'nospeech':'collecting'); else if(running&&got){setState('Пауза в речи — жду голос…')} }
-    else if(m.type==='score'){got=true;setState('');update(m.p);$('tech').textContent='· модель: '+cfg.mode+' · индекс '+m.p.toFixed(3)+' · уровень '+m.rms.toFixed(3)}};
-  w.onclose=()=>{$('conn').className='pill';$('conn span').textContent='сервер: нет связи';
-    if(w!==ws||!running)return;
-    if(retries++<6){setState('Связь с сервером потеряна, переподключаюсь… ('+retries+')');
+    if(m.type==='hello'){cfg=m;conn('c_on');tech(m.mode)}
+    else if(m.type==='silence'){ if(running&&!got)view(sent/16000>=4?'nospeech':'collecting'); else if(running&&got){setState('pause')} }
+    else if(m.type==='score'){got=true;setState('');update(m.p);tech(cfg.mode,m.p.toFixed(3),m.rms.toFixed(3))}};
+  w.onclose=()=>{if(w!==ws)return;                 // an old socket we replaced ourselves
+    conn(running?'c_off':'c_wait');
+    if(!running)return;
+    if(retries++<6){setState('retry',false,retries);
       setTimeout(()=>{if(running&&w===ws)openWS().then(()=>{retries=0;setState('')}).catch(()=>{})},1000)}
-    else setState('Нет связи с сервером. Нажмите кнопку ещё раз.',true)};
-  w.onopen=()=>res(); w.onerror=()=>rej(new Error('сервер недоступен'));
+    else setState('noserver',true)};
+  w.onopen=()=>res(); w.onerror=()=>rej(Object.assign(new Error('server'),{key:'err_srv'}));
 })}
 async function connect(){        // call after ensureCtx()
   try{node&&node.disconnect()}catch(e){}
@@ -199,57 +274,57 @@ async function connect(){        // call after ensureCtx()
   node=new AudioWorkletNode(ctx,'p');
   const mute=ctx.createGain();mute.gain.value=0;node.connect(mute).connect(ctx.destination);   // Chrome only runs connected nodes
   node.port.onmessage=e=>{const w=ws;if(w&&w.readyState===1){w.send(e.data);sent+=e.data.byteLength/2;
-    if(!got){const s=Math.min(4,sent/16000);$('collect').style.width=(s/4*100)+'%';$('collectTxt').textContent='Сбор звука: '+s.toFixed(1)+' / 4 с'}}};
+    if(!got){const s=Math.min(4,sent/16000);$('collect').style.width=(s/4*100)+'%';collecting(s.toFixed(1))}}};
   an=ctx.createAnalyser();an.fftSize=1024;
 }
 function watchdog(on){clearInterval(wd);if(!on)return;lastSent=-1;
   wd=setInterval(()=>{ if(!running||!stream)return;
     if(ctx&&ctx.state!=='running')ctx.resume();
-    if(sent===lastSent)setState('Микрофон не передаёт звук. Проверьте, что он включён и не используется другой программой.',true);
+    if(sent===lastSent)setState('nosound',true);
     else if($('state').className==='err')setState('');
     lastSent=sent},3000)}
-function fresh(){hist=[];ema=null;sent=0;got=false;nScore=nRed=0;$('collect').style.width='0';$('collectTxt').textContent='Сбор звука: 0 / 4 с';
-  ['s_n','s_r','s_t'].forEach((k,i)=>$(k).textContent=['0','0%','0:00'][i]);draw();setState('')}
+function fresh(){hist=[];ema=null;sent=0;got=false;nScore=nRed=0;$('collect').style.width='0';collecting('0');fileDone=false;lastP=null;
+  ['s_n','s_r','s_t'].forEach((k,i)=>$(k).textContent=['0','0%','0:00'][i]);$('snap').hidden=true;draw();setState('')}
 function fail(e){
-  let t='Ошибка: '+(e.message||e);
-  if(!navigator.mediaDevices)t='Микрофон доступен только на http://localhost:8000 (на этом же компьютере) или по HTTPS. Для других устройств используйте «Проверить файл».';
-  else if(e.name==='NotAllowedError')t='Нет доступа к микрофону. Нажмите на 🔒 слева от адреса, разрешите микрофон и повторите.';
-  else if(e.name==='NotFoundError')t='Микрофон не найден. Подключите микрофон или используйте «Проверить файл».';
-  halt();view('idle');setState(t,true)}
-function halt(){running=false;watchdog(false);cancelAnimationFrame(raf);$('mic').style.width='0';
+  const k=e.key||(!navigator.mediaDevices&&srcNow[0]==='mic'?'err_https':{NotAllowedError:'err_deny',NotFoundError:'err_nomic',EncodingError:'err_file'}[e.name]||'err');
+  halt();view('idle');setState(k,true,e.message||e)}
+function halt(){running=false;watchdog(false);cancelAnimationFrame(raf);$('mic').style.width='0';level=0;
   try{src&&src.stop&&src.stop()}catch(e){} stream&&stream.getTracks().forEach(t=>t.stop());stream=null;
   try{src&&src.disconnect()}catch(e){} src=null; try{ws&&ws.close()}catch(e){}
-  const b=$('toggle');b.className='primary';b.textContent='🎙 Включить микрофон'}
+  const b=$('toggle');b.classList.remove('stop');put('toggleTxt',t('mic_on'));$('toggleIcon').innerHTML='<use href="#i-mic"/>'}
 
 async function getMic(){
   try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
   catch(e){ if(e.name==='OverconstrainedError'||e.name==='TypeError')return await navigator.mediaDevices.getUserMedia({audio:true}); throw e}
 }
 $('toggle').onclick=async()=>{
-  if(running){halt();view('idle');setState('Остановлено.');return}
+  if(running){halt();view('idle');setState('stopped');return}
   if(starting)return;
-  ensureCtx();                                    // first thing, before any await
+  source('mic');ensureCtx();                      // first thing, before any await
   starting=true;halt();fresh();retries=0;
   try{view('requesting');setState('');
     if(!navigator.mediaDevices)throw new Error('no mediaDevices');
     const mic=getMic();                           // ask for the mic right away, in parallel with the server connection
     await connect();
     stream=await mic;
-    stream.getAudioTracks()[0].onended=()=>{if(running){halt();view('idle');setState('Микрофон отключился. Нажмите кнопку ещё раз.',true)}};
+    stream.getAudioTracks()[0].onended=()=>{if(running){halt();view('idle');setState('micgone',true)}};
     src=ctx.createMediaStreamSource(stream);src.connect(node);src.connect(an);running=true;
-    const b=$('toggle');b.className='stop';b.textContent='⏹ Остановить';view('collecting');meter();watchdog(true)}
+    const b=$('toggle');b.classList.add('stop');put('toggleTxt',t('mic_off'));$('toggleIcon').innerHTML='<use href="#i-stop"/>';view('collecting');meter();watchdog(true)}
   catch(e){fail(e)}finally{starting=false}};
 
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   if(starting)return;ensureCtx();starting=true;halt();fresh();retries=0;
-  try{view('requesting');$('icon').textContent='📁';await connect();
+  try{view('requesting');source('file',f.name);await connect();
     const buf=await ctx.decodeAudioData(await f.arrayBuffer());
     src=ctx.createBufferSource();src.buffer=buf;src.connect(node);src.connect(an);src.connect(ctx.destination);running=true;
-    src.onended=()=>{setState('Файл закончился. Результат выше — по последним секундам записи.')};
-    src.start();view('collecting');watchdog(false);setState('Проигрывается: '+f.name+' ('+Math.round(buf.duration)+' с)');meter();
-    const b=$('toggle');b.className='stop';b.textContent='⏹ Остановить'}
+    src.onended=()=>{if(!running)return;fileDone=true;setTimeout(()=>{if(!fileDone||!running)return;if(got)view('result');setState(got?'file_end':'file_short')},1500)};
+    src.start();view('collecting');watchdog(false);setState('play',false,f.name,Math.round(buf.duration));meter();
+    const b=$('toggle');b.classList.add('stop');put('toggleTxt',t('mic_off'));$('toggleIcon').innerHTML='<use href="#i-stop"/>'}
   catch(err){fail(err)}finally{starting=false}};
 
-$('detail').onclick=()=>$('tech').style.display=$('tech').style.display==='none'?'':'none';
-view('idle');draw();
+$('detail').onclick=()=>{$('tech').hidden=!$('tech').hidden};
+$('pick').onclick=()=>$('file').click();
+addEventListener('resize',draw);
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+setLang(lang);requestAnimationFrame(frame);document.fonts&&document.fonts.ready.then(draw);
 </script></body></html>

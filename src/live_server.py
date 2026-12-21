@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import uvicorn  # noqa: E402
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
 
 from audio_utils import SR, save_wav, telegram_roundtrip, trim_silence  # noqa: E402
 from detector import Detector  # noqa: E402
@@ -30,6 +31,7 @@ STEP = 1.0                # seconds between verdicts
 MIN_RMS = 0.008           # below this we call it silence
 
 app = FastAPI()
+app.mount("/assets", StaticFiles(directory=os.path.join(ROOT, "web", "assets")))      # logo, fonts
 detector = Detector()
 print(f"mode={detector.mode}")
 
@@ -61,16 +63,29 @@ def index():
 async def ws(sock: WebSocket):
     await sock.accept()
     await sock.send_json({"type": "hello", "fake": THRESH_FAKE, "real": THRESH_REAL, "mode": detector.mode})
-    buf = np.zeros(0, dtype=np.float32)
-    last = 0.0
+    buf, received = np.zeros(0, dtype=np.float32), 0
     loop = asyncio.get_running_loop()
-    try:
+
+    async def receive():
+        """Keep only the newest audio, also while a window is being scored: a slow PC then skips
+        windows instead of falling further and further behind the speaker."""
+        nonlocal buf, received
         while True:
             data = await sock.receive_bytes()                       # int16 PCM @ 16 kHz
-            buf = np.concatenate([buf, np.frombuffer(data, dtype=np.int16).astype(np.float32) / 32768])[-BUF:]
-            if len(buf) < WIN or time.time() - last < STEP:
+            new = np.frombuffer(data, dtype=np.int16).astype(np.float32) / 32768
+            buf = np.concatenate([buf, new])[-BUF:]
+            received += len(new)
+
+    receiver = asyncio.create_task(receive())
+    seen, last = 0, 0.0
+    try:
+        while True:
+            done, _ = await asyncio.wait({receiver}, timeout=max(0.05, STEP - (time.time() - last)))
+            if done:                                                # the browser disconnected
+                break
+            if len(buf) < WIN or received == seen:
                 continue
-            last = time.time()
+            seen, last = received, time.time()
             w = buf.copy()
             rms = float(np.sqrt(np.mean(w[-SR:] ** 2)))
             if rms < MIN_RMS:
@@ -80,10 +95,13 @@ async def ws(sock: WebSocket):
             if p is None:                                           # not enough actual speech yet
                 await sock.send_json({"type": "silence", "rms": rms})
                 continue
-            print(f"score={p:.3f} rms={rms:.3f}", flush=True)
+            print(f"score={p:.3f} rms={rms:.3f} took={time.time() - last:.1f}s", flush=True)
             await sock.send_json({"type": "score", "p": p, "rms": rms})
-    except WebSocketDisconnect:
+    except (WebSocketDisconnect, RuntimeError):                     # closed while we were sending
         pass
+    finally:
+        receiver.cancel()
+        await asyncio.gather(receiver, return_exceptions=True)
 
 
 if __name__ == "__main__":
